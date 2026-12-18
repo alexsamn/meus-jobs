@@ -1,0 +1,13 @@
+# planilhas, capturas e dados pessoais nunca vão para o repositório
+*.xlsx
+*.xls
+*.csv
+*.PNG
+CAPTURA*
+.env
+.clasp.json
+.clasprc.json
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
