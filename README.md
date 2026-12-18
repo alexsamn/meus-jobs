@@ -61,7 +61,7 @@ Ele roda no **Google Apps Script**, dentro da conta Google do próprio usuário:
 - **Só você usa o app.** O app é um link criado na sua conta Google. Na instalação, ele é publicado para "Só eu", e o Google bloqueia qualquer outra pessoa. Se mesmo assim ele for publicado por engano como "Qualquer pessoa" e o link circular, o app confere a conta de quem abriu e mostra apenas "Sem permissão". Seus valores, sua agenda e seu PIX continuam só com você.
 - **Texto colado não vira fórmula.** Convocações vêm de fora, por mensagem. Um campo que comece com `=`, `+`, `-` ou `@` é gravado como texto, e não como fórmula da planilha.
 - **A planilha é protegida contra gravações erradas.** O app recusa gravar no cabeçalho ou fora da tabela.
-- **Nenhuma chave nem dado pessoal no código.** Não há API externa: tudo roda dentro da conta Google do usuário. O ID da planilha é preenchido na instalação, e os dados de cadastro ficam nas propriedades da conta, fora da planilha.
+- **Nenhuma chave nem dado pessoal no código.** Não há API externa: tudo roda dentro da conta Google do usuário. O app fica dentro da própria planilha, então não precisa de ID nem de senha, e os dados de cadastro ficam nas propriedades da conta, fora da planilha. O único arquivo que o app busca de fora é o ícone, neste repositório.
 
 ## Bastidores e aprendizados
 
@@ -73,35 +73,42 @@ Ele roda no **Google Apps Script**, dentro da conta Google do próprio usuário:
 
 **Testado em condições ruins de propósito.** Rede 3G lenta, telas de 320px e navegação só pelo teclado. Isso levou a um esqueleto de carregamento que tem o mesmo tamanho do conteúdo final (para nada pular na tela), a botões que mudam de estado sem mudar de tamanho e a mensagens de erro com opção de tentar de novo. O texto foi enxugado em rodadas de conversa com o usuário real: se uma tela precisava de explicação, o layout é que era mudado.
 
+## Como instalar
+
+Não precisa saber programar nem usar o GitHub. Tudo está numa pasta do Google Drive:
+
+**[Pasta de instalação do Meus jobs](https://drive.google.com/drive/folders/18PgoyGlwpXO_Fio9AlvV0PEL96j1BTFs)**
+
+Lá tem a planilha-modelo e o guia **Meus jobs - como instalar** (PDF ilustrado, uns 10 minutos, no computador). Em resumo:
+
+1. **Fazer uma cópia** da planilha-modelo pelo botão do guia. A cópia já vem com o app dentro.
+2. **Autorizar:** na cópia, *Extensões → Apps Script*, escolher `setup` e clicar em *Executar*.
+3. **Publicar:** *Implantar → Nova implantação → App da Web*, com *Executar como: eu* e *Quem pode acessar: só eu*.
+4. **No celular:** abrir o link do app e adicionar à tela inicial. No Android, o atalho deve sair com o ícone do app. No iPhone, aparece um "G" do Google. O app funciona igual, e o guia mostra como trocar pelo ícone com o app Atalhos, se quiser.
+
+### Atualizar para uma versão nova
+
+Cole os arquivos novos no editor do Apps Script (`Code.gs` no `Código.gs`, e `Index.html` no arquivo `Index`), rode o `setup` mais uma vez (ele não apaga nada, só acerta colunas, listas e totais) e vá em **Implantar → Gerenciar implantações → editar → Nova versão**. O link do app continua o mesmo.
+
+### Se der algum problema
+
+| O que aparece | O que fazer |
+|---|---|
+| Sem permissão para usar este app | O app só abre na conta que o publicou. Confira se o navegador está nessa conta e se a implantação está com *Executar como: eu*. |
+| Nenhum arquivo HTML com o nome Index foi encontrado | No Apps Script, o arquivo HTML precisa se chamar exatamente `Index`. |
+| O Google não verificou este app | É o aviso normal para apps pessoais. Clique em *Avançado* e em *Acessar Meus jobs (não seguro)*. |
+| Não foi possível abrir o arquivo neste momento | Acontece com mais de uma conta Google no mesmo navegador. Abra numa janela anônima só com a conta do app. |
+
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
 | `Code.gs` | Servidor (Apps Script): lê e grava na planilha, cria os eventos na agenda e manda o resumo por e-mail |
 | `Index.html` | O app inteiro (telas, estilos e lógica) em um arquivo só |
+| `docs/` | Imagens deste README e o ícone do app (`icone.png`) |
 
 Abrindo o `Index.html` direto no navegador, ele roda em **modo demonstração**, com dados de exemplo e sem salvar nada.
 
-## Como instalar
+### Instalar sem a planilha-modelo
 
-1. Crie uma planilha no Google Planilhas com uma aba chamada **`TRABALHOS`**. Na primeira linha, coloque os cabeçalhos:
-   `CLIENTE`, `SERVIÇO`, `INFORMAÇÕES`, `VALOR`, `DIÁRIAS`, `DATA DO TRABALHO`, `RECEBI`, `DATA DE RECEBIMENTO`, `PAGOU EM`, `CONTA`, `NOTA`.
-   A ordem não importa. Acentos e maiúsculas também não.
-2. Nela, vá em **Extensões → Apps Script**.
-3. Cole o conteúdo de `Code.gs` no arquivo `Código.gs`.
-4. Crie um arquivo HTML chamado exatamente **`Index`** e cole o conteúdo de `Index.html`.
-5. Em `Código.gs`, troque o valor de `PLANILHA_ID` pelo ID da sua planilha (o trecho do link entre `/d/` e `/edit`).
-6. Escolha a função `setup` e clique em **Executar**. Autorize com a sua conta.
-   Isso cria as colunas que faltam (função, local, horário e as de controle da agenda), acerta as listas suspensas que já existirem e cria a agenda `🎬 Jobs`. As colunas de reembolso aparecem sozinhas no primeiro reembolso lançado.
-7. **Implantar → Nova implantação → App da Web**. Executar como: *eu*. Quem pode acessar: *só eu*.
-8. Abra o link do app no celular e adicione à tela inicial.
-
-Para atualizar depois: cole os arquivos novos, rode o `setup` mais uma vez (ele não apaga nada, só acerta colunas, listas e totais) e vá em **Implantar → Gerenciar implantações → editar → Nova versão**.
-
-### Aparece "Sem permissão para usar este app"
-
-O app só abre na conta que o publicou. Confira se você está logado no navegador com essa conta e se a implantação está com *Executar como: eu*.
-
-### Erro "Você não tem permissão para acessar o documento solicitado"
-
-O `PLANILHA_ID` aponta para uma planilha que a sua conta não acessa. Troque pelo ID da sua planilha (passo 5) e rode o `setup` de novo.
+Para quem prefere montar do zero: crie uma planilha com a aba **`TRABALHOS`** e os cabeçalhos `CLIENTE`, `SERVIÇO`, `INFORMAÇÕES`, `VALOR`, `DIÁRIAS`, `DATA DO TRABALHO`, `RECEBI`, `DATA DE RECEBIMENTO`, `PAGOU EM`, `CONTA`, `NOTA` (ordem, acentos e maiúsculas não importam). Nela, abra *Extensões → Apps Script*, cole o `Code.gs`, crie o arquivo HTML `Index` com o `Index.html` e siga a partir do passo 2. O `setup` cria as colunas que faltam e a agenda `🎬 Jobs`.

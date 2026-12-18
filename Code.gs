@@ -7,8 +7,8 @@ const TZ = 'America/Sao_Paulo';
 const norm_ = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
 const fmt_ = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : '';
 const toDate_ = s => { const p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
-// ID da planilha "Meus jobs - planilha" (o trecho entre /d/ e /edit no link dela).
-// No app da Web nem sempre existe "planilha ativa", então abrimos pelo ID.
+// O app fica dentro da planilha (Extensões → Apps Script), então ela é achada sozinha.
+// Só preencha o ID se o script estiver fora da planilha (o trecho entre /d/ e /edit no link dela).
 const PLANILHA_ID = 'COLE_AQUI_O_ID_DA_SUA_PLANILHA';
 const book_ = () => {
   const ativa = SpreadsheetApp.getActive();
