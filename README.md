@@ -2,6 +2,10 @@
 
 **Do "tá livre dia 20?" até o dinheiro na conta: cada diária num lugar só, no celular.**
 
+<p align="center">
+  <img src="docs/capa.png" width="480" alt="Meus jobs: tela inicial no tema claro e tela de financeiro no tema escuro">
+</p>
+
 ---
 
 ## O problema
@@ -19,6 +23,23 @@ Esse controle costumava ficar numa **planilha grande**, cheia de abas e fórmula
 - o que já devia ter sido pago e **precisa ser cobrado**.
 
 Ele roda no **Google Apps Script**, dentro da conta Google do próprio usuário: sem servidor, sem mensalidade, sem login extra. Cada job também vira um evento numa agenda **🎬 Jobs** do Google Calendar.
+
+## Telas
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/jobs.png" width="240" alt="Tela inicial com os jobs de hoje, o que cobrar e o que depende de você"><br><sub><b>Jobs</b>: hoje, cobrar e sua vez</sub></td>
+    <td align="center"><img src="docs/detalhe.png" width="240" alt="Detalhe de um job atrasado, com as etapas e o botão de copiar cobrança"><br><sub><b>Detalhe</b>: etapas e cobrança</sub></td>
+    <td align="center"><img src="docs/novo-job.png" width="240" alt="Formulário de novo job preenchido a partir de uma mensagem colada"><br><sub><b>Novo job</b>: preenchido pela convocação</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/financeiro.png" width="240" alt="Financeiro com o recebido no mês, a meta, o que vai entrar e o prazo médio por produtora"><br><sub><b>Financeiro</b>: mês, meta e prazos</sub></td>
+    <td align="center"><img src="docs/historico.png" width="240" alt="Histórico de jobs pagos e cancelados agrupados por mês"><br><sub><b>Histórico</b>: pagos e cancelados</sub></td>
+    <td align="center"><img src="docs/jobs-escuro.png" width="240" alt="Tela inicial no tema escuro"><br><sub><b>Tema escuro</b>: segue o celular</sub></td>
+  </tr>
+</table>
+
+<sub>Telas do modo demonstração. Produtoras, projetos e valores são fictícios.</sub>
 
 ## Principais funcionalidades
 

@@ -2,7 +2,7 @@
 *.xlsx
 *.xls
 *.csv
-*.PNG
+IMG_*
 CAPTURA*
 .env
 .clasp.json
