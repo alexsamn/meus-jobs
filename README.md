@@ -1,6 +1,6 @@
 # Meus jobs
 
-**Do "tá livre dia 20?" até o dinheiro na conta: cada diária num lugar só, no celular.**
+**Eu criei esse pwa pra ajudar um amigo da área de audiovisual, agora to deixando ele disponivel aqui pra quem precisar. Do "tá livre dia 20?" até o dinheiro na conta: cada diária num lugar só, no celular.**
 
 ---
 
