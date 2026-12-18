@@ -28,7 +28,7 @@ Ele roda no **Google Apps Script**, dentro da conta Google do próprio usuário:
 
 <table>
   <tr>
-    <td align="center"><img src="docs/jobs.png" width="240" alt="Tela inicial com os jobs de hoje, o que cobrar e o que depende de você"><br><sub><b>Jobs</b>: hoje, cobrar e sua vez</sub></td>
+    <td align="center"><img src="docs/jobs.png" width="240" alt="Tela inicial com a agenda dos próximos 3 dias, as sondagens e os avisos"><br><sub><b>Jobs</b>: agenda, sondagens e avisos</sub></td>
     <td align="center"><img src="docs/detalhe.png" width="240" alt="Detalhe de um job atrasado, com as etapas e o botão de copiar cobrança"><br><sub><b>Detalhe</b>: etapas e cobrança</sub></td>
     <td align="center"><img src="docs/novo-job.png" width="240" alt="Formulário de novo job preenchido a partir de uma mensagem colada"><br><sub><b>Novo job</b>: preenchido pela convocação</sub></td>
   </tr>
@@ -43,16 +43,25 @@ Ele roda no **Google Apps Script**, dentro da conta Google do próprio usuário:
 
 ## Principais funcionalidades
 
-- 📅 **Dia, semana e mês**: jobs agrupados em *Cobrar*, *Sua vez* e *Próximos*, com a previsão de pagamento em cada cartão.
+- 📅 **Agenda dos próximos 3 dias** logo na abertura: hoje, amanhã e depois, com o que está marcado ou "Livre". Também dá para ver por dia, semana e mês.
+- 🔔 **Avisos**: o que está atrasado (em vermelho, com um botão que **copia a mensagem de cobrança**) e as notas que dependem de você (em violeta), cada um com a produtora, a data do job e a previsão de pagamento.
+- ❔ **Sondagens** sempre no mesmo lugar, logo abaixo do dia, com os botões *Fechou* e *Não rolou*.
 - 📋 **Colar convocação**: cole a mensagem da produtora e o formulário se preenche com data, produtora e valor.
 - ⚠️ **Aviso de agenda ocupada** ao marcar um job num dia que já tem outro.
 - 🧾 **Etapas do job** (convocado → liberado NF → nota gerada → pago), com o **texto da nota fiscal** pronto para copiar e um modelo por produtora.
-- 💬 **Mensagem de cobrança** pronta para os pagamentos atrasados.
 - 💰 **Financeiro**: recebido no mês, meta, o que ainda vai entrar mês a mês e o **prazo médio de pagamento de cada produtora**.
 - 🗂️ **Histórico** de jobs pagos e cancelados, com filtro por produtora e serviço.
-- **Detalhes de set**: função, local, câmera, lentes, acessórios e reembolsos de cada job.
+- **Detalhes de set**: função, local, câmera, lentes e acessórios de cada job.
+- **Reembolsos** (transporte, alimentação, extras), com a opção de entrar no valor da nota. O total em reais fica na coluna *TOTAL REEMBOLSOS* da planilha.
 - **Resumo diário** por e-mail às 8h, com o que precisa de ação.
 - **Privacidade na tela**: um botão esconde todos os valores, e os dados de cadastro (CNPJ, PIX, banco) ficam na conta Google do usuário, **fora da planilha**.
+
+## Segurança
+
+- **Só o dono usa o app.** O servidor confere, em cada chamada, se quem está usando é a conta que publicou o app. Se o app for publicado por engano como "Qualquer pessoa", quem abrir o link vê apenas "Sem permissão".
+- **Texto colado não vira fórmula.** Convocações vêm de fora, por mensagem. Um campo que comece com `=`, `+`, `-` ou `@` é gravado como texto, e não como fórmula da planilha.
+- **A planilha é protegida contra gravações erradas.** O app recusa gravar no cabeçalho ou fora da tabela.
+- **Nenhuma chave nem dado pessoal no código.** Não há API externa: tudo roda dentro da conta Google do usuário. O ID da planilha é preenchido na instalação, e os dados de cadastro ficam nas propriedades da conta, fora da planilha.
 
 ## Bastidores e aprendizados
 
@@ -75,17 +84,23 @@ Abrindo o `Index.html` direto no navegador, ele roda em **modo demonstração**,
 
 ## Como instalar
 
-1. Crie uma planilha no Google Planilhas.
+1. Crie uma planilha no Google Planilhas com uma aba chamada **`TRABALHOS`**. Na primeira linha, coloque os cabeçalhos:
+   `CLIENTE`, `SERVIÇO`, `INFORMAÇÕES`, `VALOR`, `DIÁRIAS`, `DATA DO TRABALHO`, `RECEBI`, `DATA DE RECEBIMENTO`, `PAGOU EM`, `CONTA`, `NOTA`.
+   A ordem não importa. Acentos e maiúsculas também não.
 2. Nela, vá em **Extensões → Apps Script**.
 3. Cole o conteúdo de `Code.gs` no arquivo `Código.gs`.
 4. Crie um arquivo HTML chamado exatamente **`Index`** e cole o conteúdo de `Index.html`.
 5. Em `Código.gs`, troque o valor de `PLANILHA_ID` pelo ID da sua planilha (o trecho do link entre `/d/` e `/edit`).
 6. Escolha a função `setup` e clique em **Executar**. Autorize com a sua conta.
-   Isso cria a aba `TRABALHOS` e a agenda `🎬 Jobs`.
+   Isso cria as colunas que faltam (função, local, horário e as de controle da agenda), acerta as listas suspensas que já existirem e cria a agenda `🎬 Jobs`. As colunas de reembolso aparecem sozinhas no primeiro reembolso lançado.
 7. **Implantar → Nova implantação → App da Web**. Executar como: *eu*. Quem pode acessar: *só eu*.
 8. Abra o link do app no celular e adicione à tela inicial.
 
-Para atualizar depois: cole os arquivos novos e vá em **Implantar → Gerenciar implantações → editar → Nova versão**.
+Para atualizar depois: cole os arquivos novos, rode o `setup` mais uma vez (ele não apaga nada, só acerta colunas, listas e totais) e vá em **Implantar → Gerenciar implantações → editar → Nova versão**.
+
+### Aparece "Sem permissão para usar este app"
+
+O app só abre na conta que o publicou. Confira se você está logado no navegador com essa conta e se a implantação está com *Executar como: eu*.
 
 ### Erro "Você não tem permissão para acessar o documento solicitado"
 
