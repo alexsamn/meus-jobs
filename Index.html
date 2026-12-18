@@ -104,6 +104,8 @@ main{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:fl
 .nt.late .ic{background:var(--coral)}.nt.todo .ic{background:var(--violet)}
 .nt .tx{flex:1;min-width:0}.nt .tx b{display:block;font-size:16px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nt .tx small{display:block;font-size:14px;line-height:20px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt .tx small.st{font-weight:600}.nt.late .st{color:var(--coral)}.nt.todo .st{color:var(--violet)}
+.nt .ic{align-self:flex-start;margin-top:2px}
 .nt .go{color:var(--mu);display:grid;place-items:center}.nt .go svg{width:20px;height:20px}
 .nt>.btn.sm{flex:none;min-height:40px;padding:8px 12px;background:var(--paper);gap:8px}.nt>.btn.sm svg{width:16px;height:16px}
 .empty{color:var(--mu);text-align:center;padding:32px 16px;border-radius:16px;background:var(--fill);font-size:14px;line-height:20px}
@@ -587,8 +589,12 @@ const pillOf = (j, h, lt) => lt ? `<span class="pill p-late">${h.s}</span>` : h.
 // Avisos: atrasados primeiro (coral, com "Copiar" a cobrança direto), depois as notas que dependem de você (violeta)
 function aviso(j) {
   const lt = late(j), h = hintOf(j), proj = esc(projOf(j) || j.cliente), cli = esc(title(j.cliente));
+  // mesma informação do cartão antigo: produtora, data do job e diárias; a situação vai colorida na última linha
+  // no atrasado o botão Copiar ocupa espaço: linhas mais curtas (o detalhe tem o resto)
+  const d = dt(j.data), quando = d.getDate() + ' ' + MESES[d.getMonth()] + (lt ? '' : ' · ' + j.diarias + (j.diarias > 1 ? ' diárias' : ' diária'));
+  const st = lt ? days(j.dataRec, TODAY) + ' dias de atraso' : cap1(h.s) + (j.dataRec ? ' · previsão ' + dm(j.dataRec) : '');
   const main = `<button class="nt-main" data-a="open" data-r="${j.row}"><span class="ic">${lt ? I.alert : I.pen}</span>
-    <span class="tx"><b>${proj}</b><small>${lt ? 'Atrasado ' + days(j.dataRec, TODAY) + ' dias' : cap1(h.s)} · ${cli}</small></span>${lt ? '' : `<span class="go">${I.chev}</span>`}</button>`;
+    <span class="tx"><b>${proj}</b><small>${cli} · ${quando}</small><small class="st">${st}</small></span>${lt ? '' : `<span class="go">${I.chev}</span>`}</button>`;
   return `<div class="nt ${lt ? 'late' : 'todo'}">${main}${lt ? `<button class="btn sm" data-a="cobrar" data-r="${j.row}" aria-label="Copiar cobrança de ${proj}">${I.copy}Copiar</button>` : ''}</div>`;
 }
 const avisos = pa => lbl('Avisos') + pa.filter(late).map(aviso).join('') + pa.filter(j => !late(j)).map(aviso).join('');
@@ -658,9 +664,15 @@ function viewDia() {
     // hoje: agenda curta dos próximos 3 dias (responde "tô livre quando?") — os jobs dela não se repetem em "Próximos"
     h += lbl('Próximos dias') + agenda3(seen);
   } else {
-    h += lbl(cap1(DIAS[d.getDay()]) + ' · ' + d.getDate() + ' ' + MESES[d.getMonth()], here.length ? null : cur < TODAY ? 'Nada nesse dia' : 'Dia livre');
-    h += here.map(card).join(''); here.forEach(j => seen.add(j.row));
+    // as sondagens do dia não entram aqui: ficam todas juntas na seção Sondagens, logo abaixo
+    const fx = here.filter(j => j.status !== 'SONDAGEM'), so = here.length > fx.length;
+    h += lbl(cap1(DIAS[d.getDay()]) + ' · ' + d.getDate() + ' ' + MESES[d.getMonth()], fx.length ? null : so ? 'Só sondagem' : cur < TODAY ? 'Nada nesse dia' : 'Dia livre');
+    h += fx.map(card).join(''); fx.forEach(j => seen.add(j.row));
   }
+  // Sondagens: sempre no mesmo lugar, em qualquer dia aberto (para bater o olho na data e cobrar a resposta)
+  const s = jobs.filter(j => j.status === 'SONDAGEM' && (endOf(j) >= TODAY || (cur !== TODAY && here.includes(j)))).sort((a, b) => a.data.localeCompare(b.data));
+  s.forEach(j => seen.add(j.row));
+  if (s.length) h += lbl('Sondagens') + s.map(card).join('');
   // avisos: o que pede ação, cada um com o atalho ao lado (substitui as seções Cobrar e Sua vez)
   const pa = paraAgir(); pa.forEach(j => seen.add(j.row));
   if (pa.length) h += avisos(pa);
@@ -669,8 +681,6 @@ function viewDia() {
   if (up.length) h += lbl('Próximos') + up.map(card).join('');
   const wait = jobs.filter(j => isActive(j) && !seen.has(j.row)).sort((a, b) => (a.dataRec || '9').localeCompare(b.dataRec || '9'));
   if (wait.length) h += lbl('Aguardando pagamento') + wait.map(card).join('');
-  const s = jobs.filter(j => j.status === 'SONDAGEM' && endOf(j) >= TODAY && !seen.has(j.row)).sort((a, b) => a.data.localeCompare(b.data));
-  if (s.length) h += lbl('Sondagens') + s.map(card).join('');
   return h;
 }
 

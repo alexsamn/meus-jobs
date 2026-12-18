@@ -56,6 +56,8 @@ function setList_(sh, col, values, add) {
   catch (e) { return 'não consegui (' + e.message + ')'; }
 }
 
+const totalReemb_ = l => (Array.isArray(l) ? l : []).reduce((s, r) => s + (+(r && r.v) || 0), 0);
+
 function setup() {
   const sh = sheet_();
   ['FUNÇÃO', 'LOCAL', 'HORÁRIO', 'ID_EVENTO', 'ID_COBRANCA'].forEach(h => {
@@ -73,6 +75,11 @@ function setup() {
   if (H['PAGOU EM'] && H['RECEBI'] && H['DATA DO TRABALHO'] && H['DATA DE RECEBIMENTO']) {
     sh.getRange(2, H['PAGOU EM'], n, 1).setFormulaR1C1(pagouEm_(H));
     log.push('PAGOU EM: fórmula atualizada em ' + n + ' linhas');
+  }
+  if (H['REEMBOLSOS'] && H['TOTAL REEMBOLSOS']) {
+    const src = sh.getRange(2, H['REEMBOLSOS'], n, 1).getValues();
+    sh.getRange(2, H['TOTAL REEMBOLSOS'], n, 1).setValues(src.map(([v]) => { try { return [totalReemb_(JSON.parse(v || '[]'))]; } catch (e) { return [0]; } }));
+    log.push('TOTAL REEMBOLSOS: recalculado em ' + n + ' linhas');
   }
   cal_();
   log.push('Agenda "' + CAL_NAME + '": ok');
@@ -129,6 +136,7 @@ function saveJob(j) {
     if (j.hIni && !H['HORARIO']) { sh.getRange(1, sh.getLastColumn() + 1).setValue('HORÁRIO'); H = headers_(sh); }
     const reemb = Array.isArray(j.reemb) ? j.reemb : [];
     if (reemb.length && !H['REEMBOLSOS']) { sh.getRange(1, sh.getLastColumn() + 1).setValue('REEMBOLSOS'); H = headers_(sh); }
+    if (reemb.length && !H['TOTAL REEMBOLSOS']) { sh.getRange(1, sh.getLastColumn() + 1).setValue('TOTAL REEMBOLSOS'); H = headers_(sh); }
     // linha 1 é o cabeçalho: nunca gravar nela nem fora da tabela
     if (j.row && (!Number.isInteger(+j.row) || +j.row < 2 || +j.row > sh.getLastRow())) throw new Error('Linha inválida (' + j.row + ').');
     const row = j.row ? +j.row : newRow_(sh);
@@ -147,6 +155,8 @@ function saveJob(j) {
     }
     // reembolsos: lista em texto JSON, ex. [{"t":"Transporte","v":50,"nf":true}]
     if (H['REEMBOLSOS']) sh.getRange(row, H['REEMBOLSOS']).setNumberFormat('@').setValue(reemb.length ? JSON.stringify(reemb) : '');
+    // TOTAL REEMBOLSOS: a soma em R$, para ler e somar na própria planilha (a coluna REEMBOLSOS é o dado do app)
+    if (H['TOTAL REEMBOLSOS']) sh.getRange(row, H['TOTAL REEMBOLSOS']).setValue(totalReemb_(reemb));
     if (H['PAGOU EM'] && H['RECEBI'] && H['DATA DO TRABALHO'] && H['DATA DE RECEBIMENTO'])
       sh.getRange(row, H['PAGOU EM']).setFormulaR1C1(pagouEm_(H));
     sync_(sh, H, row, j);
