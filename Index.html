@@ -67,6 +67,7 @@ main{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:fl
 .hi .eyebrow{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--mu);margin-bottom:4px}
 .hi h1{margin:0;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.03em}
 .hi p{margin:4px 0 0;color:var(--mu);font-size:14px;line-height:20px}
+.hi .sk-h{display:inline-block;vertical-align:top;width:200px;height:32px;margin-top:4px;border-radius:8px}.hi .sk-p{display:inline-block;vertical-align:top;width:160px;height:16px;margin-top:2px;border-radius:6px}
 .rbtn,.cbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center}
 .vtabs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;padding:16px 0 0}
 .vtabs>div:first-child{display:flex;gap:4px;flex:none}
@@ -87,6 +88,24 @@ main{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:fl
 .lbl>span:first-child{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
 .lbl>span:last-child{font-size:14px;line-height:20px;font-weight:500;color:var(--mu);text-align:right}
 .slot{min-height:64px;border-radius:16px;background:var(--fill);display:grid;place-items:center;font-size:14px;line-height:20px;font-weight:500;color:var(--mu)}
+/* agenda dos próximos 3 dias (Jobs · hoje) */
+.ag{border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.ag-r{display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.ag-r:last-child{border-bottom:0}
+.ag-d{width:64px;flex:none;padding-top:2px}.ag-d b{display:block;font-size:14px;line-height:20px;font-weight:600}.ag-d small{display:block;font-size:12px;line-height:16px;color:var(--mu)}
+.ag-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ag-j{display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:inherit;font:inherit;min-height:44px;cursor:pointer}
+.ag-j b{display:block;font-size:16px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ag-j small{display:block;font-size:14px;line-height:20px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-free{display:flex;align-items:center;min-height:44px;font-size:14px;line-height:20px;color:var(--mu)}
+/* avisos: o que pede ação, com o atalho ao lado */
+.nt{display:flex;align-items:center;gap:8px;padding:0 12px 0 0;border-radius:16px;margin-top:8px}
+.nt.late{background:var(--coral-t)}.nt.todo{background:var(--violet-t)}
+.nt-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 0 12px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:16px}
+.nt .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--paper)}.nt .ic svg{width:18px;height:18px}
+.nt.late .ic{background:var(--coral)}.nt.todo .ic{background:var(--violet)}
+.nt .tx{flex:1;min-width:0}.nt .tx b{display:block;font-size:16px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt .tx small{display:block;font-size:14px;line-height:20px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt .go{color:var(--mu);display:grid;place-items:center}.nt .go svg{width:20px;height:20px}
+.nt>.btn.sm{flex:none;min-height:40px;padding:8px 12px;background:var(--paper);gap:8px}.nt>.btn.sm svg{width:16px;height:16px}
 .empty{color:var(--mu);text-align:center;padding:32px 16px;border-radius:16px;background:var(--fill);font-size:14px;line-height:20px}
 
 /* card de job: borda fina, sem sombra */
@@ -433,6 +452,7 @@ const LABEL = {SONDAGEM:'Sondagem', CONVOCADO:'Convocado', AGENDADO:'Convocado',
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
+const DIAS_L = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const TODAY = new Date().toLocaleDateString('sv-SE');
 const DEMO = !(window.google && google.script && google.script.run);
 let resumo = null, equip = null, eqEdit = null, jobs = [], profile = {}, tab = 'jobs', view = 'dia', cur = TODAY, detailRow = null, editRow = null, mode = 'full', recTouched = false, loaded = false;
@@ -564,9 +584,29 @@ function card(j) {
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pillOf = (j, h, lt) => lt ? `<span class="pill p-late">${h.s}</span>` : h.k === 'todo' ? `<span class="pill p-todo">${cap1(h.s)}</span>`
   : `<span class="pill ${pcls(j.status)}">${j.status === 'PAGO' ? I.check : ''}${LABEL[j.status] || esc(j.status)}</span>`;
-// "Para agir" dividido: Cobrar (atrasados) e Sua vez (nota, job hoje/amanhã)
-const agir = pa => (pa.some(late) ? lbl('Cobrar') + pa.filter(late).map(card).join('') : '')
-  + (pa.some(j => !late(j)) ? lbl('Sua vez') + pa.filter(j => !late(j)).map(card).join('') : '');
+// Avisos: atrasados primeiro (coral, com "Copiar" a cobrança direto), depois as notas que dependem de você (violeta)
+function aviso(j) {
+  const lt = late(j), h = hintOf(j), proj = esc(projOf(j) || j.cliente), cli = esc(title(j.cliente));
+  const main = `<button class="nt-main" data-a="open" data-r="${j.row}"><span class="ic">${lt ? I.alert : I.pen}</span>
+    <span class="tx"><b>${proj}</b><small>${lt ? 'Atrasado ' + days(j.dataRec, TODAY) + ' dias' : cap1(h.s)} · ${cli}</small></span>${lt ? '' : `<span class="go">${I.chev}</span>`}</button>`;
+  return `<div class="nt ${lt ? 'late' : 'todo'}">${main}${lt ? `<button class="btn sm" data-a="cobrar" data-r="${j.row}" aria-label="Copiar cobrança de ${proj}">${I.copy}Copiar</button>` : ''}</div>`;
+}
+const avisos = pa => lbl('Avisos') + pa.filter(late).map(aviso).join('') + pa.filter(j => !late(j)).map(aviso).join('');
+// agenda curta: hoje, amanhã e depois (cada job abre o detalhe; sondagem abre a edição da sondagem)
+function agenda3(seen) {
+  let r = '';
+  for (let i = 0; i < 3; i++) {
+    const d = addDays(TODAY, i), dd = dt(d), l = on(d).filter(j => j.status !== 'CANCELADO');
+    l.forEach(j => seen.add(j.row));
+    const nm = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : cap1(DIAS[dd.getDay()]);
+    const c = l.length ? l.map(j => j.status === 'SONDAGEM'
+      ? `<button class="ag-j" data-a="editsond" data-r="${j.row}"><b>Sondagem · ${esc(title(j.cliente))}</b><small>${esc(j.info || 'Perguntou se você está livre')}</small></button>`
+      : `<button class="ag-j" data-a="open" data-r="${j.row}"><b>${esc(projOf(j) || j.cliente)}</b><small>${esc(title(j.cliente))}</small></button>`).join('')
+      : '<span class="ag-free">Livre</span>';
+    r += `<div class="ag-r"><span class="ag-d"><b>${nm}</b><small>${dd.getDate()} ${MESES[dd.getMonth()]}</small></span><div class="ag-c">${c}</div></div>`;
+  }
+  return `<div class="ag">${r}</div>`;
+}
 const lbl = (t, r, cls) => `<div class="lbl cap ${cls || ''}"><span>${t}</span><span>${r == null ? '' : r}</span></div>`;
 const eyeBtn = () => `<button class="rbtn" data-a="eye" aria-label="${hide ? 'Mostrar valores' : 'Ocultar valores'}">${hide ? I.eye : I.eyeOff}</button>`;
 
@@ -578,11 +618,18 @@ let loadErr = '';
 function viewLoading() {
   const top = shell(hello()); // o mesmo topo da tela pronta (Dia/Semana/Mês incluídos): nada embaixo dele muda de lugar
   if (loadErr) return top + `<div class="sheet-l"><div class="empty loadfail" role="alert"><span>Não consegui carregar seus jobs</span><button class="btn pri" data-a="reload">Tentar de novo</button></div></div>`;
-  return top + `<div class="sheet-l" aria-busy="true"><div class="lbl"><span class="sk sk-t"></span></div><div class="sk sk-slot"></div><div class="lbl"><span class="sk sk-t"></span></div><div class="sk sk-c"></div><div class="sk sk-c"></div><span class="sr" role="status">Carregando seus jobs…</span></div>`;
+  return top + `<div class="sheet-l" aria-busy="true"><div class="lbl"><span class="sk sk-t"></span></div><div class="lbl"><span class="sk sk-t"></span></div><div class="sk sk-c"></div><div class="sk sk-c"></div><span class="sr" role="status">Carregando seus jobs…</span></div>`;
+}
+// topo da tela Jobs: em vez de "Olá", o resumo do que pede ação (sempre 2 linhas, para nada pular quando os dados chegam)
+function resumoTopo() {
+  if (!loaded) return `<h1><span class="sk sk-h"></span></h1><p><span class="sk sk-p"></span></p>`;
+  // título = a data de hoje (a agenda logo abaixo começa por ela); linha de baixo = o resumo dos avisos
+  const pa = paraAgir(), nl = pa.filter(late).length, nt = pa.length - nl, d = dt(TODAY);
+  const partes = [nl ? nl + ' para cobrar' : '', nt ? nt + (nt > 1 ? ' notas para resolver' : ' nota para resolver') : ''].filter(Boolean);
+  return `<h1>${cap1(DIAS_L[d.getDay()])}, ${d.getDate()} ${MESES[d.getMonth()]}</h1><p>${partes.length ? cap1(partes.join(' · ')) : 'Tudo em dia'}</p>`;
 }
 function hello() {
-  const first = title(String(profile.nome || '').trim().split(/\s+/)[0]);
-  return `<div class="hi"><div><h1>Olá${first ? ', ' + esc(first) : ''}</h1></div>
+  return `<div class="hi"><div>${resumoTopo()}</div>
     <button class="rbtn" data-tab="hist" aria-label="Buscar no histórico">${I.search}</button></div>
     <div class="vtabs"><div role="group" aria-label="Visualizar por">${[['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']].map(([v, l]) => `<button aria-pressed="${view === v}" class="${view === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
     ${selector()}</div>`;
@@ -604,11 +651,19 @@ function selector() {
 function viewDia() {
   const here = on(cur).sort((a, b) => (a.status === 'SONDAGEM') - (b.status === 'SONDAGEM')), d = dt(cur);
   // a data do dia mora no próprio rótulo da seção (não há mais linha de data em cima do "Olá")
-  let h = lbl((cur === TODAY ? 'Hoje' : cap1(DIAS[d.getDay()])) + ' · ' + d.getDate() + ' ' + MESES[d.getMonth()]);
-  h += here.length ? here.map(card).join('') : `<div class="slot"><span>${cur < TODAY ? 'Nada nesse dia' : 'Dia livre'}</span></div>`;
-  const seen = new Set(here.map(j => j.row));
-  const pa = paraAgir().filter(j => !seen.has(j.row)); pa.forEach(j => seen.add(j.row));
-  if (pa.length) h += agir(pa);
+  // dia sem job: uma linha no próprio rótulo, sem caixa ocupando o topo
+  let h = '';
+  const seen = new Set();
+  if (cur === TODAY) {
+    // hoje: agenda curta dos próximos 3 dias (responde "tô livre quando?") — os jobs dela não se repetem em "Próximos"
+    h += lbl('Próximos dias') + agenda3(seen);
+  } else {
+    h += lbl(cap1(DIAS[d.getDay()]) + ' · ' + d.getDate() + ' ' + MESES[d.getMonth()], here.length ? null : cur < TODAY ? 'Nada nesse dia' : 'Dia livre');
+    h += here.map(card).join(''); here.forEach(j => seen.add(j.row));
+  }
+  // avisos: o que pede ação, cada um com o atalho ao lado (substitui as seções Cobrar e Sua vez)
+  const pa = paraAgir(); pa.forEach(j => seen.add(j.row));
+  if (pa.length) h += avisos(pa);
   const up = jobs.filter(j => isActive(j) && endOf(j) >= TODAY && !seen.has(j.row)).sort((a, b) => a.data.localeCompare(b.data));
   up.forEach(j => seen.add(j.row));
   if (up.length) h += lbl('Próximos') + up.map(card).join('');
@@ -646,7 +701,7 @@ function viewMes() {
   }
   h += `</div><div class="legend"><span><i></i>job</span><span><i class="s"></i>sondagem</span><span><i class="p"></i>previsão de pagamento atrasada</span></div>`;
   const pa = paraAgir();
-  if (pa.length) h += agir(pa);
+  if (pa.length) h += avisos(pa);
   return h;
 }
 

@@ -18,6 +18,13 @@ const book_ = () => {
 };
 const sheet_ = () => book_().getSheetByName(SHEET);
 const cal_ = () => CalendarApp.getCalendarsByName(CAL_NAME)[0] || CalendarApp.createCalendar(CAL_NAME);
+// só o dono da implantação usa o app: protege os dados se alguém publicar como "Qualquer pessoa"
+function dono_() {
+  const quem = Session.getActiveUser().getEmail();
+  if (!quem || quem !== Session.getEffectiveUser().getEmail()) throw new Error('Sem permissão para usar este app.');
+}
+// texto que começa com = + - @ vira fórmula na planilha; o apóstrofo guarda como texto
+const txt_ = v => typeof v === 'string' && /^[=+\-@]/.test(v.trim()) ? "'" + v : v;
 
 function headers_(sh) {
   const row = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], H = {};
@@ -90,7 +97,9 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-function getJobs() {
+function getJobs() { dono_(); return getJobs_(); }
+// sem a trava: usada pelo resumo das 8h, que roda pelo gatilho (aí o Google pode não dizer quem é o usuário)
+function getJobs_() {
   const sh = sheet_(), H = headers_(sh), v = sh.getDataRange().getValues(), out = [];
   const g = (r, k) => H[k] ? r[H[k] - 1] : '';
   for (let i = 1; i < v.length; i++) {
@@ -111,6 +120,7 @@ function getJobs() {
 }
 
 function saveJob(j) {
+  dono_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -119,8 +129,10 @@ function saveJob(j) {
     if (j.hIni && !H['HORARIO']) { sh.getRange(1, sh.getLastColumn() + 1).setValue('HORÁRIO'); H = headers_(sh); }
     const reemb = Array.isArray(j.reemb) ? j.reemb : [];
     if (reemb.length && !H['REEMBOLSOS']) { sh.getRange(1, sh.getLastColumn() + 1).setValue('REEMBOLSOS'); H = headers_(sh); }
-    const row = j.row || newRow_(sh);
-    const set = (k, v) => { if (H[k]) sh.getRange(row, H[k]).setValue(v); };
+    // linha 1 é o cabeçalho: nunca gravar nela nem fora da tabela
+    if (j.row && (!Number.isInteger(+j.row) || +j.row < 2 || +j.row > sh.getLastRow())) throw new Error('Linha inválida (' + j.row + ').');
+    const row = j.row ? +j.row : newRow_(sh);
+    const set = (k, v) => { if (H[k]) sh.getRange(row, H[k]).setValue(txt_(v)); };
     // cliente ou serviço novo (ex.: uma produtora nova vinda de uma convocação) entra no dropdown, sem ficar "inválido"
     if (H['CLIENTE']) setList_(sh, H['CLIENTE'], [String(j.cliente).trim()], true);
     if (H['SERVICO'] && j.servico) setList_(sh, H['SERVICO'], [j.servico], true);
@@ -143,6 +155,7 @@ function saveJob(j) {
 }
 
 function setStatus(row, status) {
+  dono_();
   const j = getJobs().filter(x => x.row === row)[0];
   if (!j) throw new Error('Job não encontrado (linha ' + row + ')');
   j.status = status;
@@ -152,6 +165,7 @@ function setStatus(row, status) {
 
 /** Resolve a nota de um job: 'NOTA FISCAL' ou 'SEM NOTA'. */
 function setNota(row, nota) {
+  dono_();
   const j = getJobs().filter(x => x.row === row)[0];
   if (!j) throw new Error('Job não encontrado (linha ' + row + ')');
   j.nota = nota;
@@ -160,6 +174,7 @@ function setNota(row, nota) {
 
 /** Reembolsos de um job (transporte, alimentação, extras): [{t, v, nf}]. nf = entra no valor da nota. */
 function setReemb(row, list) {
+  dono_();
   const j = getJobs().filter(x => x.row === row)[0];
   if (!j) throw new Error('Job não encontrado (linha ' + row + ')');
   j.reemb = (list || []).filter(r => r && +r.v > 0).map(r => ({t: String(r.t || 'Reembolso'), v: +r.v, nf: !!r.nf}));
@@ -213,6 +228,7 @@ function sync_(sh, H, row, j) {
 
 /** "Tá livre dia X?": tudo o que existe em TODAS as agendas do usuário entre a data e as diárias seguintes. */
 function checkDay(date, n) {
+  dono_();
   const start = toDate_(date), end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + Math.max(1, +n || 1));
   const sh = sheet_(), H = headers_(sh), rowOf = {};
   if (H['ID_EVENTO']) sh.getRange(2, H['ID_EVENTO'], Math.max(sh.getLastRow() - 1, 1), 1).getValues()
@@ -231,9 +247,11 @@ function checkDay(date, n) {
 
 /** Meu cadastro (CNPJ, PIX, banco...): fica nas propriedades do usuário, fora da planilha. */
 function getProfile() {
+  dono_();
   try { return JSON.parse(PropertiesService.getUserProperties().getProperty('perfil') || '{}'); } catch (e) { return {}; }
 }
 function saveProfile(p) {
+  dono_();
   PropertiesService.getUserProperties().setProperty('perfil', JSON.stringify(p || {}));
   return true;
 }
@@ -246,7 +264,7 @@ const brl_ = v => 'R$ ' + (+v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(
 /** O que precisa de atenção hoje, em grupos. Mesma lógica das mensagens do app. */
 function resumo_() {
   const hoje = fmt_(new Date()), amanha = addDays_(hoje, 1), G = {cobrar: [], nota: [], agenda: [], sond: []};
-  getJobs().forEach(j => {
+  getJobs_().forEach(j => {
     if (!j.data || j.status === 'CANCELADO' || j.status === 'PAGO') return;
     const nome = j.cliente + (j.info ? ' · ' + j.info : ''), fim = addDays_(j.data, Math.max(1, j.diarias) - 1);
     if (j.status === 'SONDAGEM') {
@@ -290,10 +308,12 @@ function enviarResumo() {
 function resumoDiario() { enviarResumo(); } // chamado pelo gatilho
 
 function getResumo() {
+  dono_();
   return {on: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'resumoDiario'), email: Session.getEffectiveUser().getEmail()};
 }
 /** Liga ou desliga o resumo diário às 8h (horário de São Paulo). */
 function setResumo(on) {
+  dono_();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'resumoDiario').forEach(t => ScriptApp.deleteTrigger(t));
   if (on) ScriptApp.newTrigger('resumoDiario').timeBased().everyDays(1).atHour(8).inTimezone(TZ).create();
   return getResumo();
@@ -316,6 +336,7 @@ function putList_(sh, col, list) {
 }
 
 function getEquip() {
+  dono_();
   const sh = sheet_(), H = headers_(sh), out = {};
   Object.keys(EQUIP).forEach(k => out[k] = H[EQUIP[k]] ? listOf_(sh, H[EQUIP[k]]) : []);
   return out;
@@ -324,12 +345,14 @@ function getEquip() {
 /** Adiciona (velho vazio), renomeia (velho e novo) ou tira da lista (novo vazio).
  *  Renomear também corrige o nome nos jobs já salvos. Tirar da lista não mexe nos jobs antigos. */
 function saveEquip(cat, velho, novo) {
+  dono_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const sh = sheet_(), H = headers_(sh), col = H[EQUIP[cat]];
     if (!col) throw new Error('A planilha não tem a coluna ' + EQUIP[cat]);
     velho = String(velho || '').trim(); novo = String(novo || '').trim();
+    if (/^[=+\-@]/.test(novo)) novo = "'" + novo; // nunca vira fórmula
     const same = (a, b) => norm_(a) === norm_(b);
     let list = listOf_(sh, col);
     if (velho && novo) {
