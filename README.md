@@ -58,7 +58,7 @@ Ele roda no **Google Apps Script**, dentro da conta Google do próprio usuário:
 
 ## Segurança
 
-- **Só o dono usa o app.** O servidor confere, em cada chamada, se quem está usando é a conta que publicou o app. Se o app for publicado por engano como "Qualquer pessoa", quem abrir o link vê apenas "Sem permissão".
+- **Só você usa o app.** O app é um link criado na sua conta Google. Na instalação, ele é publicado para "Só eu", e o Google bloqueia qualquer outra pessoa. Se mesmo assim ele for publicado por engano como "Qualquer pessoa" e o link circular, o app confere a conta de quem abriu e mostra apenas "Sem permissão". Seus valores, sua agenda e seu PIX continuam só com você.
 - **Texto colado não vira fórmula.** Convocações vêm de fora, por mensagem. Um campo que comece com `=`, `+`, `-` ou `@` é gravado como texto, e não como fórmula da planilha.
 - **A planilha é protegida contra gravações erradas.** O app recusa gravar no cabeçalho ou fora da tabela.
 - **Nenhuma chave nem dado pessoal no código.** Não há API externa: tudo roda dentro da conta Google do usuário. O ID da planilha é preenchido na instalação, e os dados de cadastro ficam nas propriedades da conta, fora da planilha.
