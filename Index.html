@@ -36,10 +36,13 @@
   --on-lime:var(--paper);--nav:var(--fill);--nav-on:var(--ink);--nav-mu:var(--mu);
   --scrim:color-mix(in srgb,var(--paper) 72%,transparent)}}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;background:var(--paper);-webkit-tap-highlight-color:transparent;
+/* o app roda dentro de uma moldura do Google: a página nunca rola, só o body.
+   Assim o arrasto não passa para a página de fora (no iPhone, tudo se mexia junto, até a barra fixa) */
+html{-webkit-text-size-adjust:100%;background:var(--paper);-webkit-tap-highlight-color:transparent;height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/24px var(--font);-webkit-font-smoothing:antialiased;
+  height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;
   /* foco pelo teclado nunca fica escondido atrás da barra de abas fixa */
   scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/24px var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 /* toque: resposta ao encostar o dedo, sem atraso de toque duplo, rótulo de botão não seleciona */
 button,a,summary{touch-action:manipulation}
@@ -325,7 +328,9 @@ body:has(.tabbar:not([hidden]))::after{content:"";position:fixed;left:0;right:0;
 .sheet{background:var(--paper);width:100%;max-width:600px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:8px 16px calc(24px + env(safe-area-inset-bottom));
   transform:translateY(100%);transition:transform 280ms var(--ease-drawer)}
 .ov.open .sheet{transform:none;transition-duration:400ms}
-html:has(.ov.open){overflow:hidden;overscroll-behavior:none}
+/* com a folha aberta, o fundo não rola; arrastar no fundo escuro não move nada */
+body:has(.ov.open){overflow:hidden}
+.ov{touch-action:none}.sheet{touch-action:pan-y}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .sh-h h2{margin:0;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.03em}
@@ -1141,7 +1146,7 @@ document.addEventListener('click', e => {
   const any = e.target.closest('[data-a],[data-tab],[data-v],[data-step],[data-day],[data-m]');
   if (any) { const d = any.dataset; logUso('toque', {o: d.a ? d.a + (d.n ? ':' + d.n : d.s ? ':' + d.s : '') : d.tab ? 'aba:' + d.tab : d.v ? 'visão:' + d.v : d.step ? 'passo:' + d.step : d.day ? 'dia:' + d.day : 'modo:' + d.m, txt: (any.getAttribute('aria-label') || any.textContent).trim().replace(/\s+/g, ' ').slice(0, 50)}); }
   const t = e.target.closest('[data-tab]');
-  if (t) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (t) { tab = t.dataset.tab; render(); document.body.scrollTo(0, 0); return; }
   const v = e.target.closest('[data-v]');
   if (v) { view = v.dataset.v; render(); return; }
   const st = e.target.closest('[data-step]');
@@ -1163,13 +1168,13 @@ document.addEventListener('click', e => {
   if (a === 'opsave') {
     USO.resp = {em: new Date().toISOString()}; PERG.forEach((q, i) => USO.resp['p' + (i + 1)] = $('#q' + i).value.trim());
     logUso('respondeu'); b.disabled = true;
-    flushUso().then(ok => { b.disabled = false; if (ok) { toast('Respostas enviadas. Valeu!'); tab = 'jobs'; render(); window.scrollTo(0, 0); } else toast('Não consegui enviar. Mande pelo WhatsApp.', 6000, true); });
+    flushUso().then(ok => { b.disabled = false; if (ok) { toast('Respostas enviadas. Valeu!'); tab = 'jobs'; render(); document.body.scrollTo(0, 0); } else toast('Não consegui enviar. Mande pelo WhatsApp.', 6000, true); });
   }
   if (a === 'today') { cur = TODAY; render(); }
   if (a === 'edit') openForm(j, 'full');
   if (a === 'close') closeForm();
   if (a === 'parse') applyParsed();
-  if (a === 'open') { rbAdd = nfEd = null; detailRow = j.row; tab = 'job'; render(); window.scrollTo(0, 0); }
+  if (a === 'open') { rbAdd = nfEd = null; detailRow = j.row; tab = 'job'; render(); document.body.scrollTo(0, 0); }
   if (a === 'back') { tab = 'jobs'; focusNext = `[data-a="open"][data-r="${detailRow}"]`; render(); }
   if (a === 'editsond') openForm(j, 'sond');
   if (a === 'eye') { hide = !hide; try { localStorage.setItem('hide', hide ? '1' : '0'); } catch (er) {} render(); }

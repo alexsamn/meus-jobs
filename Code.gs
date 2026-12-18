@@ -100,7 +100,9 @@ function newRow_(sh) {
 }
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Jobs')
+  // ícone da aba e da tela inicial (Android); fica público no GitHub, sem nenhum dado
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Meus jobs')
+    .setFaviconUrl('https://raw.githubusercontent.com/alexsamn/meus-jobs/main/docs/icone.png')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
