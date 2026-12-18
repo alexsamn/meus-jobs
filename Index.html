@@ -17,19 +17,19 @@
    TIPO     12/16 · 14/20 · 16/24 · 20/28 · 32/40 (tamanho/altura de linha) · pesos 400/500/600
    CANTOS   12 (campos, botões) · 16 (cartões) · redondo
    CORES: papel e tinta na base; cada cor de destaque é um estado, sempre o mesmo:
-   lima = ação principal / pago · coral = atrasado · violeta = "sua vez" · âmbar = aguardando pagamento · azul = sondagem (talvez)
+   lima = ação principal / pago · coral = atrasado · violeta = "sua vez" · âmbar/mel = aguardando pagamento (dinheiro a caminho, sem alarme) · azul = sondagem (talvez)
             Cinzas, linhas e fundos suaves são misturas de tinta com papel — não são cores novas.
             Sem degradês. Tema segue o celular (claro ou escuro). */
 :root{color-scheme:light;
   --paper:#FFFFFF;--ink:#111112;--lime:#C6F36B;--coral:#B3261E;--violet:#4B3BA8;
-  --blue:#1F5FC4;--amber:#8A5300;--lime-ui:#5C8A12;
+  --blue:#1F5FC4;--amber:#7A4600;--amber-ui:#E39A1B;--lime-ui:#5C8A12;
   --mu:color-mix(in srgb,var(--ink) 62%,var(--paper));
   --line:color-mix(in srgb,var(--ink) 14%,var(--paper));
   --fill:color-mix(in srgb,var(--ink) 6%,var(--paper));
   --coral-t:color-mix(in srgb,var(--coral) 12%,var(--paper));
   --violet-t:color-mix(in srgb,var(--violet) 12%,var(--paper));
   --blue-t:color-mix(in srgb,var(--blue) 12%,var(--paper));
-  --amber-t:color-mix(in srgb,var(--amber) 14%,var(--paper));
+  --amber-t:#FFF3D6;
   --lime-t:color-mix(in srgb,var(--lime) 35%,var(--paper));
   --on-lime:var(--ink);
   --nav:var(--ink);--nav-on:var(--paper);--nav-mu:color-mix(in srgb,var(--paper) 64%,var(--ink));
@@ -37,7 +37,7 @@
   --font:"Inter","Inter Reserva",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
-  --paper:#0B0B0C;--ink:#F2F2F0;--coral:#FF8A7F;--violet:#C3B4FF;--blue:#8DB8FF;--amber:#F5B451;--lime-ui:var(--lime);
+  --paper:#0B0B0C;--ink:#F2F2F0;--coral:#FF8A7F;--violet:#C3B4FF;--blue:#8DB8FF;--amber:#F5B451;--amber-ui:var(--amber);--lime-ui:var(--lime);
   --lime-t:color-mix(in srgb,var(--lime) 18%,var(--paper));--amber-t:color-mix(in srgb,var(--amber) 16%,var(--paper));
   --on-lime:var(--paper);--nav:var(--fill);--nav-on:var(--ink);--nav-mu:var(--mu);
   --scrim:color-mix(in srgb,var(--paper) 72%,transparent)}}
@@ -259,14 +259,15 @@ main{max-width:600px;margin:0 auto;min-height:calc(100vh + 2px);min-height:calc(
 .hb{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 0;font-size:12px;line-height:16px;font-weight:600}
 .hb .tw{height:12px;border-radius:6px;background:var(--fill)}
 .hb .t{height:12px;display:flex;gap:2px}
-.hb .t i{display:block;height:100%;background:var(--amber)}
-.hb .t i.l{background:var(--coral)}
+.hb .t i{display:block;height:100%;background:var(--amber-ui)}
+/* atrasado listrado: não depende só da cor (daltonismo) */
+.hb .t i.l{background:repeating-linear-gradient(135deg,var(--coral) 0 4px,color-mix(in srgb,var(--coral) 45%,var(--paper)) 4px 7px)}
 .hb .t i:first-child{border-radius:6px 0 0 6px}.hb .t i:last-child{border-radius:0 6px 6px 0}.hb .t i:only-child{border-radius:6px}
 .hb .n{font-weight:600;text-align:right;min-width:80px;font-variant-numeric:tabular-nums}
 .lg{display:flex;gap:16px;margin:8px 0 0;font-size:12px;line-height:16px;color:var(--mu)}
 .lg span{display:flex;align-items:center;gap:4px}
-.lg i{width:8px;height:8px;border-radius:50%;background:var(--amber)}
-.lg i.l{background:var(--coral)}
+.lg i{width:8px;height:8px;border-radius:50%;background:var(--amber-ui)}
+.lg i.l{background:repeating-linear-gradient(135deg,var(--coral) 0 2px,color-mix(in srgb,var(--coral) 45%,var(--paper)) 2px 4px);width:12px;border-radius:2px}
 .pr{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
 .pr:last-child{border-bottom:0}
 .pr .c{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -499,7 +500,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box
     if ((dx || dy) && !pode(e.target, dx, dy)) e.preventDefault();
   }, { passive: false });
 })();
-const VERSAO = '18/12 · 6'; // aparece no fim do Perfil: confere se o celular abriu a versão nova
+const VERSAO = '18/12 · 7'; // aparece no fim do Perfil: confere se o celular abriu a versão nova
 const META = 5000; // meta mensal (edite aqui)
 const STAGES_NF = ['CONVOCADO', 'LIBERADO NF', 'NOTA GERADA', 'PAGO'];
 const STAGES_SN = ['CONVOCADO', 'A RECEBER', 'PAGO'];
@@ -830,7 +831,7 @@ function viewDetail(j) {
     ${nfBox(j)}
   </div>
   ${cobra || nx ? `<div class="fixed-acts">
-    ${cobra ? `<button class="btn wide ${lt ? 'danger' : 'sec'}" data-a="cobrar" data-r="${j.row}">${I.copy}${lt ? 'Copiar cobrança' : 'Copiar mensagem para a produtora'}</button>` : ''}
+    ${cobra ? `<button class="btn wide ${lt ? 'pri' : 'sec'}" data-a="cobrar" data-r="${j.row}">${I.copy}${lt ? 'Copiar cobrança' : 'Copiar mensagem para a produtora'}</button>` : ''}
     ${ask ? `<div class="two"><button class="btn wide ghost" data-a="nota" data-r="${j.row}" data-n="SEM NOTA">Sem nota</button><button class="btn wide pri" data-a="nota" data-r="${j.row}" data-n="NOTA FISCAL">Vai ter nota</button></div>`
       : nx ? `<button class="btn wide ${cobra && lt ? 'ghost' : 'pri'}" data-a="next" data-r="${j.row}" data-s="${nx}">Marcar como ${LABEL[nx].toLowerCase()}</button>` : ''}</div>` : ''}`;
 }
